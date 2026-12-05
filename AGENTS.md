@@ -4,7 +4,7 @@ This file provides guidance to Codex when working with code in this repository.
 
 ## Project Overview
 
-A browser-based multi-provider LLM chat UI built as a React + Vite web app (inside `llm-ui/`). Supports OpenAI, Grok, and Claude; Gemini is stubbed out. Calls provider APIs directly from the browser with no backend server. The canonical installed package is the root Manifest V3 Chrome side-panel extension, which loads `llm-ui/dist/index.html`.
+A browser-based multi-provider LLM chat UI built as a React + Vite web app (inside `llm-ui/`). OpenAI and Claude are selectable; the Grok adapter remains in source with its profile marked `selectable: false`. Gemini is stubbed out. Calls provider APIs directly from the browser with no backend server. The canonical installed package is the root Manifest V3 Chrome side-panel extension, which loads `llm-ui/dist/index.html`.
 
 ## Commands
 
@@ -20,6 +20,10 @@ npm test           # run the Vitest regression suite
 npm run test:watch # run Vitest in watch mode
 npm run preview    # preview the production build locally
 ```
+
+## Reasoning Effort
+
+Reasoning effort is session-only. OpenAI and Grok default to `none`; Claude defaults to `low` and does not offer `none` in its selector. Each request snapshots the selected effort and forwards it in the provider-specific request field.
 
 ## Browser Tab Context
 

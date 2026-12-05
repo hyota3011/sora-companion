@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamChat } from "../api/index.js";
 import { getDefaultModel } from "../config/models.jsx";
-import { defaultProfiles, getActiveProfile } from "../config/profiles.js";
+import { getActiveProfile, selectableProfiles } from "../config/profiles.js";
+import { getDefaultReasoningLevel } from "../config/reasoningLevels.js";
 import {
     buildApiMessages,
     createChatId,
@@ -34,7 +35,7 @@ export function useChatSession({
     const [compactMemory, setCompactMemory] = useState(null);
     const [activeChatId, setActiveChatId] = useState(null);
     const choosenModelRef = useRef(getDefaultModel());
-    const reasoningLevelRef = useRef("none");
+    const reasoningLevelRef = useRef(getDefaultReasoningLevel(activeProfile.id));
     const messagesEndRef = useRef(null);
     const chatMetaRef = useRef(null);
     const activeRequestRef = useRef(null);
@@ -140,11 +141,12 @@ export function useChatSession({
      * @returns {void}
      */
     const handleProfileChange = useCallback((profileId) => {
-        const newProfile = defaultProfiles.find((profile) => profile.id === profileId);
+        const newProfile = selectableProfiles.find((profile) => profile.id === profileId);
         if (!newProfile) return;
         setActiveProfile(newProfile);
         localStorage.setItem("activeProfileId", profileId);
         choosenModelRef.current = getDefaultModel();
+        reasoningLevelRef.current = getDefaultReasoningLevel(profileId);
     }, []);
 
     /**

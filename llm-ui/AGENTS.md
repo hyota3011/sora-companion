@@ -6,7 +6,7 @@ This file provides guidance to Codex when working with code in this repository.
 
 ### State Management
 
-`src/hooks/useChat.js` composes four domain hooks: `useChatSession` for messages, provider selection, streaming, and compaction; `useChatComposer` for drafts and attachments; `useChatHistory` for IndexedDB history; and `useChatSettings` for preferences plus top-level dialog visibility. `src/context/ChatContext.jsx` distributes their memoized slices through `useConversationContext()`, `useComposerContext()`, `useHistoryContext()`, and `useSettingsContext()`; components consume only the slices they need and never receive chat state as props. API-key values are intentionally local to `ApiKeyDialog` and never enter context. `choosenModelRef` is a `useRef` (not state) so model switches don't trigger re-renders. `reasoningLevelRef` is a session-only `useRef`, initialized to `none`; every request token snapshots it and forwards it as provider effort, using `output_config.effort` for Claude.
+`src/hooks/useChat.js` composes four domain hooks: `useChatSession` for messages, provider selection, streaming, and compaction; `useChatComposer` for drafts and attachments; `useChatHistory` for IndexedDB history; and `useChatSettings` for preferences plus top-level dialog visibility. `src/context/ChatContext.jsx` distributes their memoized slices through `useConversationContext()`, `useComposerContext()`, `useHistoryContext()`, and `useSettingsContext()`; components consume only the slices they need and never receive chat state as props. API-key values are intentionally local to `ApiKeyDialog` and never enter context. `choosenModelRef` is a `useRef` (not state) so model switches don't trigger re-renders. `reasoningLevelRef` is session-only: it defaults to `none` for OpenAI and Grok, and `low` for Claude. The selector omits `none` for Claude. Every request token snapshots the selected level and forwards it as provider effort, using `output_config.effort` for Claude.
 
 ### Chat History
 
@@ -14,7 +14,7 @@ This file provides guidance to Codex when working with code in this repository.
 
 ### Provider / Profile System
 
-- **Profiles** (`src/config/profiles.js`): Each LLM provider is a "profile" object `{ id, name, endpoint, contextMessageCount, maxTokens? }`. The active profile is persisted to `localStorage`.
+- **Profiles** (`src/config/profiles.js`): Each LLM provider is a "profile" object `{ id, name, endpoint, contextMessageCount, maxTokens?, selectable }`. `selectableProfiles` includes only profiles marked `selectable: true`; Grok is marked `false`. A previously saved Grok selection falls back to OpenAI. The active profile is persisted to `localStorage`.
 - **Models** (`src/config/models.jsx` + per-provider files): Each provider exports a model array with `{ id, title, tag, val, desc, default, icon }`. `val` is the model string sent to the API; `default: true` marks the profile's default.
 - **API routing** (`src/api/index.js`): `streamChat()` switches on `activeProfile.id` to delegate to the correct provider.
 
@@ -66,7 +66,7 @@ The More menu in `Header` opens `PreferencesDialog`, where the textarea draft re
 
 ## Adding a New Provider
 
-1. Add the id constant to `provider` and a profile entry to `defaultProfiles` in `src/config/profiles.js`.
+1. Add the id constant to `provider` and a profile entry to `defaultProfiles` in `src/config/profiles.js`. Set `selectable: true` to show it in the provider selector.
 2. Create `src/config/<provider>.jsx` exporting a model array.
 3. Create `src/api/<provider>.js` — see `src/api/AGENTS.md` for the required contract.
 4. Add a `case` in `src/api/index.js` to route to the new implementation.

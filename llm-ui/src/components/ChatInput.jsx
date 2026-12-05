@@ -8,7 +8,7 @@ import {
 import sendIconImg from "../../static/images/SendIcon.png";
 import imageMenuIcon from "../assets/image-icon.svg";
 import { getDefaultModel, getModels } from "../config/models";
-import { reasoningLevels } from "../config/reasoningLevels";
+import { getDefaultReasoningLevel, getReasoningLevelsForProvider } from "../config/reasoningLevels";
 import { useComposerContext, useConversationContext, useSettingsContext } from "../context/ChatContext";
 import { captureBrowserTab, listBrowserTabs } from "../api/tabCapture";
 
@@ -152,9 +152,15 @@ const ModelSelector = memo(() => {
  * @returns {import("react").ReactElement} The reasoning effort dropdown.
  */
 const ReasoningLevelSelector = memo(() => {
-    const { reasoningLevelRef } = useConversationContext();
+    const { activeProfile, reasoningLevelRef } = useConversationContext();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [selectedLevel, setSelectedLevel] = useState(reasoningLevelRef.current);
+    const [selectedLevel, setSelectedLevel] = useState(getDefaultReasoningLevel(activeProfile.id));
+    const [selectedProviderId, setSelectedProviderId] = useState(activeProfile.id);
+    if (selectedProviderId !== activeProfile.id) {
+        setSelectedProviderId(activeProfile.id);
+        setSelectedLevel(getDefaultReasoningLevel(activeProfile.id));
+    }
+    const availableLevels = getReasoningLevelsForProvider(activeProfile.id);
     const menuRef = useRef(null);
 
     useEffect(() => {
@@ -166,8 +172,8 @@ const ReasoningLevelSelector = memo(() => {
     }, []);
 
     const handleLevelSelect = (level) => {
-        setSelectedLevel(level);
         reasoningLevelRef.current = level;
+        setSelectedLevel(level);
         setIsMenuOpen(false);
     };
 
@@ -184,7 +190,7 @@ const ReasoningLevelSelector = memo(() => {
             </button>
             {isMenuOpen && (
                 <div className="dropdown-menu reasoning-level-menu">
-                    {reasoningLevels.map((level) => (
+                    {availableLevels.map((level) => (
                         <button key={level} className={`dropdown-item-title dropdown-item reasoning-level-item ${selectedLevel === level ? "active" : ""}`} onClick={() => handleLevelSelect(level)}>
                             {capitalizeFirstLetter(level)}
                         </button>

@@ -6,7 +6,7 @@ import ChatInput from "./components/ChatInput";
 import HistorySidebar from "./components/HistorySidebar";
 import PreferencesDialog from "./components/PreferencesDialog";
 import ApiKeyDialog from "./components/ApiKeyDialog";
-import { defaultProfiles } from "./config/profiles";
+import { selectableProfiles } from "./config/profiles";
 
 /**
  * The main Chat component that serves as the entry point for the UI.
@@ -34,7 +34,7 @@ function ChatContent() {
     return (
         <div className="app-container">
             <div className="app-surface" inert={isModalOpen} aria-hidden={isModalOpen ? "true" : undefined}>
-                <Header profiles={defaultProfiles} />
+                <Header profiles={selectableProfiles} />
 
                 <main className="main-content">
                     {isFirstMessage ? (

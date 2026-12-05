@@ -1,5 +1,4 @@
 import { openai } from './openai';
-import { grok } from './grok';
 import { claude } from './claude';
 import { provider } from './profiles';
 
@@ -13,8 +12,6 @@ export function getModels() {
     switch (activeId) {
         case provider.OPENAI:
             return openai;
-        case provider.GROK:
-            return grok;
         case provider.CLAUDE:
             return claude;
         default:
