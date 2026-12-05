@@ -1,4 +1,4 @@
-export const reasoningLevels = ["none", "low", "medium", "high", "xhigh", "max"];
+export const reasoningLevels = ["low", "medium", "high", "xhigh", "max"];
 
 /**
  * Builds the reasoning effort field for a provider request.
